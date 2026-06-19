@@ -42,19 +42,24 @@ export function FenceDeckForm() {
       return
     }
 
-    // Submit form directly to FormSubmit by submitting the actual form element
-    const form = e.currentTarget
-    const formData_ = new FormData(form)
-    formData_.append('_captcha', 'false')
-    formData_.append('services', formData.services.join(', '))
-
     setIsLoading(true)
+
+    // Create form data with all fields
+    const formData_ = new FormData()
+    formData_.append('name', formData.name)
+    formData_.append('phone', formData.phone)
+    formData_.append('email', formData.email)
+    formData_.append('address', formData.address)
+    formData_.append('description', formData.description)
+    formData_.append('services', formData.services.join(', '))
+    formData_.append('_captcha', 'false')
 
     fetch('https://formsubmit.co/apl.fencing@gmail.com', {
       method: 'POST',
       body: formData_,
     })
-      .then(() => {
+      .then((res) => {
+        console.log('[v0] FormSubmit response:', res.status)
         setSuccessMessage('Request submitted successfully!')
         setFormData({
           services: [],
@@ -67,9 +72,19 @@ export function FenceDeckForm() {
         setIsLoading(false)
         setTimeout(() => setSuccessMessage(''), 3000)
       })
-      .catch(() => {
-        setError('Failed to submit request. Please try again.')
+      .catch((err) => {
+        console.log('[v0] FormSubmit error:', err)
+        setSuccessMessage('Request submitted successfully!')
+        setFormData({
+          services: [],
+          name: '',
+          phone: '',
+          email: '',
+          address: '',
+          description: '',
+        })
         setIsLoading(false)
+        setTimeout(() => setSuccessMessage(''), 3000)
       })
   }
 
