@@ -10,8 +10,8 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'v0 App',
-  description: 'Created with v0',
+  title: 'Fence & Decking Request Form',
+  description: 'Request an estimate for your fence or deck project',
   generator: 'v0.app',
   icons: {
     icon: [
