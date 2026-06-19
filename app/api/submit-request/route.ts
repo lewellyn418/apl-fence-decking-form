@@ -1,8 +1,6 @@
 import { Resend } from 'resend'
 import { NextRequest, NextResponse } from 'next/server'
 
-const resend = new Resend(process.env.RESEND_API_KEY)
-
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
@@ -16,7 +14,17 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    // Check if RESEND_API_KEY is configured
+    if (!process.env.RESEND_API_KEY) {
+      console.error('RESEND_API_KEY is not configured')
+      return NextResponse.json(
+        { error: 'Email service not configured. Please add RESEND_API_KEY to environment variables.' },
+        { status: 500 }
+      )
+    }
+
     // Send email using Resend
+    const resend = new Resend(process.env.RESEND_API_KEY)
     const result = await resend.emails.send({
       from: 'onboarding@resend.dev',
       to: 'apl.fencing@gmail.com',
