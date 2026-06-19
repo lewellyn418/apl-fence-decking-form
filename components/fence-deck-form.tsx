@@ -45,24 +45,16 @@ export function FenceDeckForm() {
     setIsLoading(true)
 
     try {
-      const formPayload = new FormData()
-      formPayload.append('services', formData.services.join(', '))
-      formPayload.append('name', formData.name)
-      formPayload.append('phone', formData.phone)
-      formPayload.append('email', formData.email)
-      formPayload.append('address', formData.address)
-      formPayload.append('description', formData.description)
-
-      const response = await fetch('https://formspree.io/f/mbjwwpvd', {
+      const response = await fetch('/api/send-email', {
         method: 'POST',
-        body: formPayload,
-        headers: {
-          Accept: 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
       })
 
+      const data = await response.json()
+
       if (!response.ok) {
-        setError('Failed to submit request. Please try again.')
+        setError(data.error || 'Failed to submit request. Please try again.')
         setIsLoading(false)
         return
       }
