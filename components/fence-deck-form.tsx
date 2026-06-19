@@ -15,6 +15,7 @@ export function FenceDeckForm() {
 
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState('')
+  const [isLoading, setIsLoading] = useState(false)
 
   const handleServiceToggle = (service: string) => {
     setFormData((prev) => ({
@@ -32,7 +33,7 @@ export function FenceDeckForm() {
     setFormData((prev) => ({ ...prev, [name]: value }))
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
 
@@ -41,25 +42,39 @@ export function FenceDeckForm() {
       return
     }
 
-    const requestData = {
-      ...formData,
-      submittedAt: new Date().toLocaleString(),
+    setIsLoading(true)
+
+    try {
+      const response = await fetch('/api/submit-request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        setError(data.error || 'Failed to submit request. Please try again.')
+        setIsLoading(false)
+        return
+      }
+
+      setSubmitted(true)
+      setFormData({
+        services: [],
+        name: '',
+        phone: '',
+        email: '',
+        address: '',
+        description: '',
+      })
+
+      setTimeout(() => setSubmitted(false), 5000)
+    } catch (err) {
+      console.error('[v0] Submit error:', err)
+      setError('An error occurred. Please try again.')
+      setIsLoading(false)
     }
-
-    console.log('[v0] New Request:', requestData)
-    localStorage.setItem('latestFenceDeckRequest', JSON.stringify(requestData))
-
-    setSubmitted(true)
-    setFormData({
-      services: [],
-      name: '',
-      phone: '',
-      email: '',
-      address: '',
-      description: '',
-    })
-
-    setTimeout(() => setSubmitted(false), 5000)
   }
 
   if (submitted) {
@@ -228,9 +243,10 @@ export function FenceDeckForm() {
           {/* Submit Button */}
           <button
             type="submit"
-            className="w-full px-6 py-3 font-semibold text-primary-foreground bg-primary rounded-lg hover:bg-primary/90 transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
+            disabled={isLoading}
+            className="w-full px-6 py-3 font-semibold text-primary-foreground bg-primary rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
           >
-            Submit Request
+            {isLoading ? 'Submitting...' : 'Submit Request'}
           </button>
         </form>
       </div>
