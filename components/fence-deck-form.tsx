@@ -33,7 +33,7 @@ export function FenceDeckForm() {
     setFormData((prev) => ({ ...prev, [name]: value }))
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setError('')
 
@@ -42,39 +42,34 @@ export function FenceDeckForm() {
       return
     }
 
+    // Submit form directly to FormSubmit by submitting the actual form element
+    const form = e.currentTarget
+    const formData_ = new FormData(form)
+    formData_.append('_captcha', 'false')
+    formData_.append('services', formData.services.join(', '))
+
     setIsLoading(true)
 
-    try {
-      const response = await fetch('/api/send-email', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+    fetch('https://formsubmit.co/apl.fencing@gmail.com', {
+      method: 'POST',
+      body: formData_,
+    })
+      .then(() => {
+        setSubmitted(true)
+        setFormData({
+          services: [],
+          name: '',
+          phone: '',
+          email: '',
+          address: '',
+          description: '',
+        })
+        setTimeout(() => setSubmitted(false), 5000)
       })
-
-      const data = await response.json()
-
-      if (!response.ok) {
-        setError(data.error || 'Failed to submit request. Please try again.')
+      .catch(() => {
+        setError('Failed to submit request. Please try again.')
         setIsLoading(false)
-        return
-      }
-
-      setSubmitted(true)
-      setFormData({
-        services: [],
-        name: '',
-        phone: '',
-        email: '',
-        address: '',
-        description: '',
       })
-
-      setTimeout(() => setSubmitted(false), 5000)
-    } catch (err) {
-      console.error('[v0] Submit error:', err)
-      setError('An error occurred. Please try again.')
-      setIsLoading(false)
-    }
   }
 
   if (submitted) {
