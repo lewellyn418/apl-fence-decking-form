@@ -13,7 +13,7 @@ export function FenceDeckForm() {
     description: '',
   })
 
-  const [submitted, setSubmitted] = useState(false)
+  const [successMessage, setSuccessMessage] = useState('')
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
 
@@ -55,7 +55,7 @@ export function FenceDeckForm() {
       body: formData_,
     })
       .then(() => {
-        setSubmitted(true)
+        setSuccessMessage('Request submitted successfully!')
         setFormData({
           services: [],
           name: '',
@@ -64,7 +64,8 @@ export function FenceDeckForm() {
           address: '',
           description: '',
         })
-        setTimeout(() => setSubmitted(false), 5000)
+        setIsLoading(false)
+        setTimeout(() => setSuccessMessage(''), 3000)
       })
       .catch(() => {
         setError('Failed to submit request. Please try again.')
@@ -72,33 +73,17 @@ export function FenceDeckForm() {
       })
   }
 
-  if (submitted) {
-    return (
-      <div className="flex min-h-screen items-center justify-center px-4">
-        <div className="w-full max-w-md rounded-2xl bg-card p-8 text-center shadow-lg">
-          <div className="flex justify-center mb-4">
-            <CheckCircle2 className="h-12 w-12 text-primary" />
-          </div>
-          <h2 className="text-2xl font-bold text-foreground mb-2">
-            Request Submitted!
-          </h2>
-          <p className="text-muted-foreground mb-6">
-            Thank you for your request. We&apos;ll review your details and contact you soon.
-          </p>
-          <button
-            onClick={() => setSubmitted(false)}
-            className="inline-flex items-center justify-center px-6 py-2 text-sm font-medium text-primary-foreground bg-primary rounded-lg hover:bg-primary/90 transition-colors"
-          >
-            Submit Another Request
-          </button>
-        </div>
-      </div>
-    )
-  }
-
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4 py-12">
       <div className="w-full max-w-2xl rounded-2xl bg-card p-8 shadow-lg md:p-12">
+        {/* Success Toast */}
+        {successMessage && (
+          <div className="mb-6 flex items-center gap-3 rounded-lg bg-green-100 p-4 text-green-800 border border-green-300">
+            <CheckCircle2 className="h-5 w-5 flex-shrink-0" />
+            <span className="text-sm font-medium">{successMessage}</span>
+          </div>
+        )}
+
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-primary mb-2">
             Fence & Decking Request
